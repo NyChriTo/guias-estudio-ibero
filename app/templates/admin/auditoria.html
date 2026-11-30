@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<h1>Auditoría</h1>
+<form class="filtros" method="get">
+  <select name="accion">
+    <option value="">Todas las acciones</option>
+    {% for a in acciones %}<option value="{{ a }}" {% if a == accion %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Filtrar</button>
+</form>
+<div class="tabla-envoltura">
+<table class="tabla">
+  <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Descripción</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for e in eventos %}
+  <tr>
+    <td>{{ e.creado_en|fecha }}</td><td>{{ e.usuario or '—' }}</td>
+    <td><code>{{ e.accion }}</code></td><td>{{ e.entidad }}{% if e.entidad_id %} #{{ e.entidad_id }}{% endif %}</td>
+    <td>{{ e.descripcion or '' }}</td><td>{{ e.ip_origen or '' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="tenue">Sin eventos.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="acciones">
+  {% if pagina > 1 %}<a class="btn" href="{{ url_for('catalogos.auditoria', accion=accion, pagina=pagina-1) }}">← Anteriores</a>{% endif %}
+  {% if hay_mas %}<a class="btn" href="{{ url_for('catalogos.auditoria', accion=accion, pagina=pagina+1) }}">Siguientes →</a>{% endif %}
+</div>
+{% endblock %}

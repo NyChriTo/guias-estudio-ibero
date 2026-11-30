@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import encabezado_guia, contenido_plan %}
+{% block titulo %}Versión {{ version.numero_version }} · {{ plan.materia }}{% endblock %}
+{% block contenido %}
+{{ encabezado_guia(plan, estados) }}
+<p><a href="{{ url_for('planes.historial', plan_id=plan.plan_id) }}">← Historial</a></p>
+<div class="aviso aviso-info">
+  Versión {{ version.numero_version }} · {{ version.periodo or plan.periodo }} · {{ version.modificado_por }} · {{ version.creado_en|fecha }}
+  {% if version.comentario %}<br>«{{ version.comentario }}»{% endif %}
+</div>
+{% if plan.puede_editar %}
+<div class="acciones">
+  <a class="btn btn-primario" href="{{ url_for('planes.editar', plan_id=plan.plan_id, desde_version=version.numero_version) }}">Restaurar esta versión</a>
+</div>
+{% endif %}
+<div class="tarjeta">{{ contenido_plan(version.contenido, ESQUEMA) }}</div>
+{% endblock %}

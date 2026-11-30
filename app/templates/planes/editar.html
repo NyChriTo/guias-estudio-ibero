@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import encabezado_guia, ficha, icono %}
+{% block titulo %}Editar · {{ plan.materia }}{% endblock %}
+
+{% macro renglon_lista(s, valor='') -%}
+<div class="renglon"><input name="{{ s.clave }}" value="{{ valor }}" maxlength="1000" placeholder="{{ s.placeholder }}" aria-label="{{ s.singular }}"><button type="button" class="btn-quitar" data-quitar aria-label="Quitar">×</button></div>
+{%- endmacro %}
+
+{% macro renglon_tabla(s, r={}) -%}
+<div class="renglon-tabla">
+  <span class="numero-renglon"></span>
+  <div class="campos-renglon">
+    {% for c in s.campos %}
+    {% set v = r.get(c.nombre) %}
+    <label class="ancho-{{ c.ancho }}"><span>{{ c.etiqueta }}{% if c.requerido %} <span class="req">*</span>{% endif %}</span>
+      {% if c.tipo == 'texto_largo' %}
+        <textarea name="{{ s.clave }}__{{ c.nombre }}" rows="2" maxlength="5000" placeholder="{{ c.placeholder }}">{{ v if v is not none else '' }}</textarea>
+      {% else %}
+        <input name="{{ s.clave }}__{{ c.nombre }}" value="{{ v if v is not none else '' }}" placeholder="{{ c.placeholder }}"
+          {% if c.tipo == 'fecha' %}type="date"{% elif c.tipo in ('entero', 'porcentaje') %}type="number" min="0" max="{{ 100 if c.tipo == 'porcentaje' else 1000 }}" inputmode="numeric"{% else %}maxlength="300"{% endif %}
+          {% if c.tipo == 'porcentaje' %}data-porcentaje{% endif %}>
+      {% endif %}
+    </label>
+    {% endfor %}
+  </div>
+  <button type="button" class="btn-quitar" data-quitar aria-label="Quitar {{ s.singular }}">×</button>
+</div>
+{%- endmacro %}
+
+{% block contenido %}
+{{ encabezado_guia(plan, estados, 'Editar guía · ' ~ plan.materia) }}
+
+<form method="post" action="{{ url_for('planes.editar', plan_id=plan.plan_id) }}" id="form-plan" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {% set selector %}
+  <select name="periodo_id" required aria-label="Periodo escolar">
+    {% for p in periodos %}<option value="{{ p.id }}" {% if p.id == periodo_id %}selected{% endif %}>{{ p.nombre }} ({{ p.fecha_inicio|fecha }} – {{ p.fecha_fin|fecha }})</option>{% endfor %}
+  </select>
+  {% endset %}
+  <div class="cinta cinta-lectura" style="justify-content:space-between;flex-wrap:wrap">
+    <span>¿Primera vez? Cada sección tiene un desplegable <strong>«¿Cómo llenarla?»</strong> con instrucciones y un ejemplo.</span>
+    <a href="{{ url_for('ayuda.pagina') }}" target="_blank" rel="noopener">Ver la guía de llenado completa ↗</a>
+  </div>
+  {{ ficha(plan, selector) }}
+  <p class="tenue peq" style="margin-top:-.5rem">{{ icono('candado') }} Los datos con candado vienen de tu registro y no se pueden cambiar aquí.</p>
+
+  <div class="editor-layout">
+    <div>
+      {% for s in ESQUEMA %}
+      <section class="tarjeta seccion-editor" id="sec-{{ s.clave }}">
+        <header>
+          <div><h2>{{ s.titulo }}{% if s.requerido %} <span class="req">*</span>{% endif %}</h2>{% if s.ayuda %}<p class="tenue">{{ s.ayuda }}</p>{% endif %}</div>
+          {% if s.tipo != 'texto' %}<button class="btn btn-chico" type="button" data-agregar="{{ s.clave }}">+ Agregar {{ s.singular }}</button>{% endif %}
+        </header>
+        {% if s.instrucciones %}
+        <details class="como-llenar">
+          <summary>¿Cómo llenarla?</summary>
+          <p>{{ s.instrucciones }}</p>
+          {% if s.ejemplo %}<div class="ejemplo"><span>Ejemplo</span><p class="texto-largo">{{ s.ejemplo }}</p></div>{% endif %}
+        </details>
+        {% endif %}
+        {% if s.tipo == 'texto' %}
+          <textarea name="{{ s.clave }}" rows="4" maxlength="5000" placeholder="{{ s.placeholder }}" {% if s.requerido %}required{% endif %} aria-label="{{ s.titulo }}">{{ contenido[s.clave] }}</textarea>
+        {% else %}
+          <div class="lista-dinamica" id="lista-{{ s.clave }}">
+            {%- for x in contenido[s.clave] -%}
+              {% if s.tipo == 'lista' %}{{ renglon_lista(s, x) }}{% else %}{{ renglon_tabla(s, x) }}{% endif %}
+            {%- endfor -%}
+          </div>
+          <template id="tpl-{{ s.clave }}">{% if s.tipo == 'lista' %}{{ renglon_lista(s) }}{% else %}{{ renglon_tabla(s) }}{% endif %}</template>
+          {% if s.clave == 'evaluacion' %}<p class="suma-evaluacion" data-suma-evaluacion></p>{% endif %}
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+
+    <aside class="editor-lateral">
+      <section class="tarjeta">
+        <label class="campo">Comentario de esta versión (opcional)
+          <input name="comentario" maxlength="1000" placeholder="Ej. Agregué las fechas de exámenes">
+        </label>
+        <div class="acciones" style="margin-bottom:0">
+          <button class="btn btn-primario btn-ancho" type="submit">Guardar nueva versión</button>
+          <a class="btn btn-ancho" href="{{ url_for('planes.ver', plan_id=plan.plan_id) }}">Cancelar</a>
+        </div>
+      </section>
+      <section class="tarjeta">
+        <h3 style="margin-top:0">Secciones</h3>
+        <nav class="indice">
+          {% for s in ESQUEMA %}<a href="#sec-{{ s.clave }}">{{ s.titulo }} <span class="n" data-conteo="{{ s.clave }}"></span></a>{% endfor %}
+        </nav>
+      </section>
+      {% if cadena %}
+      <section class="tarjeta">
+        <h3 style="margin-top:0">Cadena de seriación</h3>
+        <p class="tenue peq" style="margin-top:0">Se abren en otra pestaña para consultarlas mientras editas.</p>
+        <ul class="lista-simple peq">
+          {% for e in cadena if e.relacion != 'actual' and e.guias %}
+          <li><div class="crece"><a href="{{ url_for('planes.ver', plan_id=e.guias[0].plan_id) }}" target="_blank" rel="noopener">{{ e.nombre }} ↗</a><br>
+            <span class="tenue">{{ e.pos|abs }} {{ 'antes' if e.pos < 0 else 'después' }} · {{ e.guias[0].maestro }}</span></div></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</form>
+{% endblock %}

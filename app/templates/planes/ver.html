@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, encabezado_guia, contenido_plan, ficha, avance, icono, cadena_seriacion %}
+{% block titulo %}{{ plan.materia }}{% endblock %}
+{% block contenido %}
+{{ encabezado_guia(plan, estados) }}
+
+{% if plan.relacion %}
+<div class="cinta cinta-seriada">{{ icono('enlace') }}
+  <span>Esta materia va <strong>{{ plan.relacion.niveles }} {{ 'materia' if plan.relacion.niveles == 1 else 'materias' }} {{ 'antes' if plan.relacion.relacion == 'anterior' else 'después' }}</strong> de {{ plan.relacion.materia }} en la cadena de seriación. Solo lectura.</span></div>
+{% elif not plan.es_maestro and not plan.puede_editar %}
+<div class="cinta cinta-lectura">{{ icono('ojo') }}<span>Modo consulta: solo el maestro asignado puede editar esta guía.</span></div>
+{% endif %}
+{% if plan.estado == 'cerrado' %}<div class="aviso aviso-info">Esta guía está cerrada. La coordinación a cargo de la materia o un administrador pueden reabrirla.</div>{% endif %}
+
+<div class="acciones">
+  {% if plan.puede_editar %}<a class="btn btn-primario" href="{{ url_for('planes.editar', plan_id=plan.plan_id) }}">Editar guía</a>{% endif %}
+  {% if plan.puede_escribir %}<a class="btn" href="{{ url_for('mensajes.chat', otro_id=plan.maestro_id) }}">{{ icono('mensajes') }} Mensaje a {{ plan.maestro.split(' ')[0] }}</a>{% endif %}
+  <a class="btn" href="{{ url_for('planes.historial', plan_id=plan.plan_id) }}">Historial de versiones</a>
+  {% if plan.puede_cerrar %}
+  <details class="desplegable">
+    <summary class="btn">Cerrar guía</summary>
+    <form method="post" action="{{ url_for('planes.cerrar', plan_id=plan.plan_id) }}" class="formulario tarjeta">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Comentario (opcional) <textarea name="comentario" rows="2"></textarea></label>
+      <p class="tenue peq">Al cerrarla, el maestro ya no podrá editarla hasta que se reabra.</p>
+      <button class="btn btn-peligro" type="submit">Confirmar cierre</button>
+    </form>
+  </details>
+  {% endif %}
+  {% if plan.puede_reabrir %}
+  <details class="desplegable">
+    <summary class="btn">Reabrir guía</summary>
+    <form method="post" action="{{ url_for('planes.reabrir', plan_id=plan.plan_id) }}" class="formulario tarjeta">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Motivo (obligatorio) <textarea name="motivo" rows="2" required></textarea></label>
+      <button class="btn btn-primario" type="submit">Confirmar reapertura</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+
+{{ ficha(plan) }}
+
+<div class="dos-columnas">
+  <div class="tarjeta">
+    <div class="fila-entre" style="margin-bottom:.6rem"><span class="tenue peq">Avance de captura</span>{{ avance(plan.completitud) }}</div>
+    {{ contenido_plan(plan.contenido, ESQUEMA) }}
+  </div>
+
+  <aside>
+    {% if cadena %}
+    <section class="tarjeta">
+      <h2>Cadena de seriación</h2>
+      <p class="tenue peq">Todas las materias anteriores y posteriores. Consulta de solo lectura.</p>
+      {{ cadena_seriacion(cadena, estados) }}
+    </section>
+    {% endif %}
+
+    <section class="tarjeta" id="retroalimentacion">
+      <h2>Retroalimentación</h2>
+      {% if plan.puede_retroalimentar %}
+      <form method="post" action="{{ url_for('planes.retro_crear', plan_id=plan.plan_id) }}" class="formulario">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea name="comentario" rows="3" required placeholder="Observaciones formales sobre la guía"></textarea>
+        <button class="btn btn-primario" type="submit">Enviar</button>
+      </form>
+      {% endif %}
+      {% for r in retros %}
+      <article class="retro {% if r.atendida %}retro-atendida{% endif %}">
+        <header><strong>{{ r.autor }}</strong><span class="tenue">{{ r.creado_en|fecha }}{% if r.numero_version %} · v{{ r.numero_version }}{% endif %}</span></header>
+        <p class="texto-largo">{{ r.comentario }}</p>
+        <footer>
+          {% if r.atendida %}<span class="chip chip-si">Atendida</span>{% else %}<span class="chip chip-alerta">Por atender</span>{% endif %}
+          {% if plan.es_maestro or r.autor_usuario_id == usuario.id %}
+          <form method="post" action="{{ url_for('planes.retro_marcar', plan_id=plan.plan_id, retro_id=r.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="atendida" value="{{ '0' if r.atendida else '1' }}">
+            <button class="btn-link" type="submit">{{ 'Marcar por atender' if r.atendida else 'Marcar atendida' }}</button>
+          </form>
+          {% endif %}
+          {% if r.autor_usuario_id == usuario.id %}
+          <button class="btn-link peligro" type="button"
+                  data-borrar="{{ url_for('planes.api_retro_borrar', plan_id=plan.plan_id, retro_id=r.id) }}"
+                  data-confirmar="¿Borrar esta retroalimentación?">Borrar</button>
+          {% endif %}
+        </footer>
+      </article>
+      {% else %}
+      <p class="vacio-chico">Sin retroalimentación.</p>
+      {% endfor %}
+    </section>
+
+    <section class="tarjeta">
+      <h2>Últimas versiones</h2>
+      {% for v in versiones %}
+        <p class="peq"><a href="{{ url_for('planes.ver_version', plan_id=plan.plan_id, numero=v.numero_version) }}">Versión {{ v.numero_version }}</a>
+          <br><span class="tenue">{{ v.modificado_por }} · {{ v.creado_en|fecha }}</span></p>
+      {% else %}<p class="vacio-chico">Aún no hay versiones.</p>{% endfor %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

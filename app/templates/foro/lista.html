@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Foro docente{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div><h1>Foro docente</h1><p class="tenue">Comparte tips, da y pide feedback, expresa inquietudes y propone ideas de mejora.</p></div>
+  <a class="btn btn-primario" href="{{ url_for('foro.nuevo', categoria=categoria or 'general') }}">+ Nuevo tema</a>
+</div>
+
+<nav class="pestanas" aria-label="Categorías">
+  <a href="{{ url_for('foro.lista', q=q or None) }}" class="{{ 'activa' if not categoria }}">Todos</a>
+  {% for clave, nombre in categorias.items() %}
+  <a href="{{ url_for('foro.lista', categoria=clave, q=q or None) }}" class="{{ 'activa' if categoria == clave }}">{{ nombre }}</a>
+  {% endfor %}
+</nav>
+<form class="filtros" method="get">
+  {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Buscar en el foro">
+  <button class="btn" type="submit">Buscar</button>
+</form>
+
+{% for t in temas %}
+<a class="tarjeta tema-tarjeta" href="{{ url_for('foro.tema', tema_id=t.id) }}">
+  <div>
+    <div class="fila">
+      <span class="chip cat-{{ t.categoria }}">{{ categorias[t.categoria] }}</span>
+      {% if t.fijado %}<span class="chip chip-neutro">{{ icono('pin') }} Fijado</span>{% endif %}
+      {% if t.cerrado %}<span class="chip chip-candado">{{ icono('candado') }} Cerrado</span>{% endif %}
+    </div>
+    <h2>{{ t.titulo }}</h2>
+    <p>{{ t.extracto }}{% if t.extracto|length >= 220 %}…{% endif %}</p>
+    <p class="peq" style="margin-top:.4rem">{{ t.autor }} · {{ t.creado_en|fecha }}</p>
+  </div>
+  <div class="tema-cuenta"><strong>{{ t.respuestas }}</strong> respuesta{{ '' if t.respuestas == 1 else 's' }}<br>
+    <span class="peq">Actividad: {{ t.ultima_actividad|fecha(false) }}</span></div>
+</a>
+{% else %}
+<div class="tarjeta vacio">
+  <p>No hay temas{% if categoria or q %} con esos filtros{% endif %}.</p>
+  <a class="btn btn-primario" href="{{ url_for('foro.nuevo') }}">Abrir el primer tema</a>
+</div>
+{% endfor %}
+{% endblock %}

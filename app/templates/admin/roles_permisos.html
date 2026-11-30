@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Roles y permisos{% endblock %}
+{% block contenido %}
+<h1>Roles y permisos</h1>
+<p class="tenue">Marca qué permisos tiene cada rol. Los cambios aplican de inmediato a todos los usuarios con ese rol.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="tabla-envoltura">
+  <table class="tabla matriz">
+    <thead><tr><th>Permiso</th>{% for r in roles %}<th title="{{ r.descripcion }}">{{ r.nombre }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for p in permisos %}
+    <tr>
+      <td><code>{{ p.clave }}</code><br><small class="tenue">{{ p.descripcion }}</small></td>
+      {% for r in roles %}
+      <td class="centro"><input type="checkbox" name="rp" value="{{ r.id }}-{{ p.id }}" aria-label="{{ r.nombre }}: {{ p.clave }}" {% if (r.id, p.id) in actuales %}checked{% endif %}></td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="acciones"><button class="btn btn-primario" type="submit">Guardar permisos</button></div>
+</form>
+{% endblock %}

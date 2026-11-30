@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block publico %}
+{# Pantallas públicas: colores institucionales fijos, rojo Ibero y blanco (no dependen del tema) #}
+<div class="login">
+  <section class="login-portada">
+    <div class="login-institucion">
+      <img class="login-escudo" src="{{ url_for('static', filename='escudo_blanco.png') }}" alt="{{ INSTITUCION }}" width="263" height="201">
+      <span class="login-area">{{ AREA }}</span>
+    </div>
+    <h1>Guías de estudio y planes de trabajo docentes</h1>
+    {% block portada_extra %}{% endblock %}
+  </section>
+  <section class="login-form">
+    <div class="login-caja">
+      <img class="login-logo-rojo" src="{{ url_for('static', filename='ibero_rojo.png') }}" alt="IBERO Ciudad de México" width="212" height="82">
+      {% block formulario %}{% endblock %}
+      <p class="login-pie">{{ INSTITUCION }} · {{ AREA }}</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

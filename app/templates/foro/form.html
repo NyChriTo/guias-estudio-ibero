@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar tema' if tema else 'Nuevo tema' }}{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('foro.lista') }}">Foro docente</a> / {{ 'Editar' if tema else 'Nuevo tema' }}</p>
+<h1>{{ 'Editar tema' if tema else 'Nuevo tema' }}</h1>
+<form method="post" class="formulario tarjeta angosto">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Categoría
+    <select name="categoria" required>
+      {% for clave, nombre in categorias.items() %}<option value="{{ clave }}" {% if datos.categoria == clave %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+    </select>
+  </label>
+  <label><span>Título <span class="req">*</span></span>
+    <input name="titulo" value="{{ datos.titulo }}" required minlength="5" maxlength="200" placeholder="Resume tu tema en una línea">
+  </label>
+  <label><span>Contenido <span class="req">*</span></span>
+    <textarea name="cuerpo" rows="8" required maxlength="10000" placeholder="Cuéntales a tus colegas…">{{ datos.cuerpo }}</textarea>
+  </label>
+  <div class="acciones">
+    <button class="btn btn-primario" type="submit">{{ 'Guardar cambios' if tema else 'Publicar' }}</button>
+    <a class="btn" href="{{ url_for('foro.tema', tema_id=tema.id) if tema else url_for('foro.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

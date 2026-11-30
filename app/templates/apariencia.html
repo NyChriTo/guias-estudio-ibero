@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Apariencia{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div><h1>Apariencia</h1><p class="tenue">Elige los colores del sitio. Solo cambian para ti y se guardan en tu cuenta.</p></div>
+</div>
+
+<form method="post" class="formulario" id="form-apariencia">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <section class="tarjeta">
+    <h2>Tema de color</h2>
+    <div class="temas">
+      {% for clave, (nombre, primario, lateral) in temas.items() %}
+      <label class="tema-opcion" style="--m-primario: {{ primario or color }}; --m-lateral: {{ lateral or 'color-mix(in srgb, ' ~ color ~ ' 40%, #0b0e13)' }}" {% if clave == 'personalizado' %}data-muestra-personal{% endif %}>
+        <input type="radio" name="tema" value="{{ clave }}" {% if actual.tema == clave %}checked{% endif %}>
+        <span class="muestra" aria-hidden="true"><span class="m-lat"></span><span class="m-cuerpo"><span class="m-linea"></span><span class="m-linea" style="width:45%"></span><span class="m-boton"></span></span></span>
+        {{ nombre }}{% if clave == 'ibero' %} <span class="tenue peq">(institucional)</span>{% endif %}
+      </label>
+      {% endfor %}
+    </div>
+    <div class="color-personal" style="margin-top:1rem">
+      <input type="color" name="color_personal" value="{{ color }}" aria-label="Color personalizado" id="color-personal">
+      <span class="tenue peq">Color para «Mi color». El texto de los botones se ajusta solo para que se lea bien.</span>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Modo</h2>
+    <div class="modos">
+      {% for clave, nombre in modos.items() %}
+      <label><input type="radio" name="modo" value="{{ clave }}" {% if actual.modo == clave %}checked{% endif %}> {{ nombre }}</label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="acciones">
+    <button class="btn btn-primario" type="submit">Guardar apariencia</button>
+    <a class="btn" href="{{ url_for('inicio') }}">Cancelar</a>
+  </div>
+  <p class="tenue peq">Puedes ver el cambio al momento; se conserva solo si lo guardas. La pantalla de inicio de sesión siempre usa los colores institucionales.</p>
+</form>
+{% endblock %}

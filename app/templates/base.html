@@ -1,0 +1,87 @@
+{% from "_macros.html" import icono %}
+<!doctype html>
+<html lang="es" data-tema="{{ apariencia.tema }}" data-modo="{{ apariencia.modo }}"{% if apariencia.estilo %} style="{{ apariencia.estilo }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="referrer" content="same-origin">
+  <title>{% block titulo %}Inicio{% endblock %} · Guías de Estudio · Ibero</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <meta name="theme-color" content="#e20134">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+{% if usuario %}
+{% set ruta = request.endpoint or '' %}
+<div class="app">
+  <aside class="lateral" id="lateral">
+    <a class="marca" href="{{ url_for('inicio') }}">
+      <span class="logo-ibero" role="img" aria-label="IBERO Ciudad de México"></span>
+      <span class="marca-texto">Guías de Estudio<small>{{ AREA }}</small></span>
+    </a>
+    <div class="tarjeta-usuario">
+      <span class="avatar">{{ usuario.nombre_completo|iniciales }}</span>
+      <div><strong>{{ usuario.nombre_completo }}</strong><span class="rol-chip">{{ nombre_rol }}</span></div>
+    </div>
+    <nav class="nav" aria-label="Principal">
+      <a href="{{ url_for('inicio') }}" class="{{ 'activo' if ruta == 'inicio' }}">{{ icono('inicio') }} Inicio</a>
+      <a href="{{ url_for('planes.lista') }}" class="{{ 'activo' if ruta.startswith('planes.') }}">{{ icono('guias') }} Guías de estudio</a>
+      {% if tiene_permiso('mensajes.usar') %}
+      <a href="{{ url_for('mensajes.bandeja') }}" class="{{ 'activo' if ruta.startswith('mensajes.') }}">{{ icono('mensajes') }} Mensajes
+        <span class="contador" data-contador-mensajes {% if not mensajes_no_leidos %}hidden{% endif %}>{{ mensajes_no_leidos }}</span></a>
+      {% endif %}
+      {% if tiene_permiso('foro.participar') %}
+      <a href="{{ url_for('foro.lista') }}" class="{{ 'activo' if ruta.startswith('foro.') }}">{{ icono('foro') }} Foro docente</a>
+      {% endif %}
+      {% if tiene_permiso('admin.estadisticas') %}
+      <a href="{{ url_for('estadisticas.tablero') }}" class="{{ 'activo' if ruta.startswith('estadisticas.') }}">{{ icono('estadisticas') }} Estadísticas</a>
+      {% endif %}
+      {% set visibles = [] %}
+      {% for clave, e in ENTIDADES.items() if tiene_permiso(e.permiso) %}{% set _ = visibles.append((clave, e)) %}{% endfor %}
+      {% if visibles or tiene_permiso('superadmin.gestionar_permisos') %}
+      <div class="separador"></div>
+      <details {% if ruta.startswith('catalogos.') %}open{% endif %}>
+        <summary>{{ icono('admin') }} Administración</summary>
+        <div class="sub">
+          {% for clave, e in visibles %}<a href="{{ url_for('catalogos.lista', clave=clave) }}" class="{{ 'activo' if request.view_args and request.view_args.get('clave') == clave }}">{{ e.titulo }}</a>{% endfor %}
+          {% if tiene_permiso('superadmin.gestionar_permisos') %}<a href="{{ url_for('catalogos.roles_permisos') }}">Roles y permisos</a>{% endif %}
+          {% if tiene_permiso('admin.ver_todos_planes', 'superadmin.gestionar_usuarios') %}<a href="{{ url_for('catalogos.auditoria') }}">Auditoría</a>{% endif %}
+        </div>
+      </details>
+      {% endif %}
+    </nav>
+    <div class="lateral-pie nav">
+      <a href="{{ url_for('ayuda.pagina') }}" class="{{ 'activo' if ruta.startswith('ayuda.') }}">{{ icono('ayuda') }} Ayuda</a>
+      <a href="{{ url_for('apariencia.editar') }}" class="{{ 'activo' if ruta.startswith('apariencia.') }}">{{ icono('paleta') }} Apariencia</a>
+      <a href="{{ url_for('auth.cambiar_password') }}">{{ icono('llave') }} Cambiar contraseña</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="nav-boton">{{ icono('salir') }} Cerrar sesión</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <header class="barra-movil">
+      <button type="button" aria-label="Abrir menú" data-menu>☰</button>
+      <a href="{{ url_for('inicio') }}" class="fila" style="gap:.5rem"><span class="logo-ibero chico" role="img" aria-label="IBERO Ciudad de México"></span><span class="peq">Guías de Estudio</span></a>
+      {% if tiene_permiso('mensajes.usar') %}<a href="{{ url_for('mensajes.bandeja') }}" class="empujar-derecha" aria-label="Mensajes">{{ icono('mensajes') }}<span class="contador" data-contador-mensajes {% if not mensajes_no_leidos %}hidden{% endif %}>{{ mensajes_no_leidos }}</span></a>{% endif %}
+    </header>
+    <main class="contenido {% block clase_main %}{% endblock %}">
+      {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}<div class="avisos">{% for categoria, texto in mensajes %}<div class="aviso aviso-{{ categoria }}" role="status">{{ texto }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  {% block publico %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

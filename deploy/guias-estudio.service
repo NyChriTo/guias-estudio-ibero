@@ -1,0 +1,22 @@
+# Servicio systemd para Linux.
+# Copiar a /etc/systemd/system/guias-estudio.service y ajustar rutas/usuario:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now guias-estudio
+[Unit]
+Description=Guías de Estudio (Flask + gunicorn)
+After=network.target mysql.service
+
+[Service]
+User=guias
+Group=www-data
+WorkingDirectory=/opt/guias-estudio
+EnvironmentFile=/opt/guias-estudio/.env
+ExecStart=/opt/guias-estudio/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --access-logfile - wsgi:app
+Restart=on-failure
+RestartSec=5
+# Endurecimiento básico
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

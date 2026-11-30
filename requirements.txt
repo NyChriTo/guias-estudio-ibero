@@ -1,0 +1,4 @@
+Flask>=3.0
+PyMySQL>=1.1
+cryptography>=42   # requerido por PyMySQL para la autenticación de MySQL 8 (caching_sha2_password)
+bcrypt>=4.1

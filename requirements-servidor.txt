@@ -1,0 +1,4 @@
+# Dependencias adicionales para el servidor de producción
+-r requirements.txt
+gunicorn>=22.0 ; platform_system != "Windows"
+waitress>=3.0 ; platform_system == "Windows"

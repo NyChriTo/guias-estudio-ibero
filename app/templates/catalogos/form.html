@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Nuevo' if es_nuevo else 'Editar' }} · {{ entidad.titulo }}{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('catalogos.lista', clave=clave) }}">{{ entidad.titulo }}</a> / {{ 'Nuevo' if es_nuevo else 'Editar' }}</p>
+<h1>{{ 'Registrar' if es_nuevo else 'Editar' }} {{ entidad.singular }}</h1>
+
+<form method="post" class="formulario tarjeta angosto">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for c in entidad.campos %}
+    {% set v = valores.get(c.nombre) %}
+    {% set bloqueado = c.solo_crear and not es_nuevo %}
+    {% if c.tipo == 'bool' %}
+      <label class="check"><input type="checkbox" name="{{ c.nombre }}" value="1" {% if v and v not in ('0', 'false') %}checked{% endif %}> {{ c.etiqueta }}</label>
+    {% else %}
+    <label><span>{{ c.etiqueta }}{% if c.requerido or (c.tipo == 'password' and es_nuevo) %} <span class="req">*</span>{% endif %}</span>
+      {% if c.tipo == 'select' %}
+        <select name="{{ c.nombre }}" {% if c.requerido %}required{% endif %} {% if bloqueado %}disabled{% endif %}>
+          <option value="">— Selecciona —</option>
+          {% for o in opciones[c.nombre] %}<option value="{{ o.valor }}" {% if v is not none and v|string == o.valor|string %}selected{% endif %}>{{ o.texto }}</option>{% endfor %}
+        </select>
+      {% elif c.tipo == 'textarea' %}
+        <textarea name="{{ c.nombre }}" rows="4" {% if c.maximo %}maxlength="{{ c.maximo }}"{% endif %}>{{ v if v is not none else '' }}</textarea>
+      {% elif c.tipo == 'password' %}
+        <input type="password" name="password" minlength="8" autocomplete="new-password" {% if es_nuevo %}required{% endif %}>
+      {% else %}
+        <input name="{{ c.nombre }}"
+               type="{{ {'entero': 'number', 'decimal': 'number', 'fecha': 'date', 'email': 'email'}.get(c.tipo, 'text') }}"
+               {% if c.tipo == 'decimal' %}step="0.1"{% endif %}
+               {% if c.minimo is not none %}min="{{ c.minimo }}"{% endif %}
+               {% if c.maximo is not none %}{% if c.tipo in ('entero', 'decimal') %}max{% else %}maxlength{% endif %}="{{ c.maximo }}"{% endif %}
+               value="{{ v if v is not none else '' }}" {% if c.requerido %}required{% endif %} {% if bloqueado %}disabled{% endif %}>
+      {% endif %}
+      {% if c.ayuda %}<small class="tenue">{{ c.ayuda }}</small>{% endif %}
+      {% if bloqueado %}<small class="tenue">No se puede cambiar; borra el registro y créalo de nuevo.</small>{% endif %}
+    </label>
+    {% endif %}
+  {% endfor %}
+  <div class="acciones">
+    <button class="btn btn-primario" type="submit">{{ 'Registrar' if es_nuevo else 'Guardar cambios' }}</button>
+    <a class="btn" href="{{ url_for('catalogos.lista', clave=clave) }}">Cancelar</a>
+    {% if not es_nuevo and clave == 'usuarios' %}
+    <button class="btn" type="button" data-accion-post="{{ url_for('recuperacion.api_enviar_desde_admin', usuario_id=llave) }}"
+            data-confirmar="Se enviará al correo del usuario un enlace para que elija una contraseña nueva. ¿Continuar?">Enviar enlace de recuperación</button>
+    {% endif %}
+    {% if not es_nuevo %}
+    <button class="btn btn-peligro empujar-derecha" type="button"
+            data-borrar="{{ url_for('catalogos.api_borrar', clave=clave, llave=llave) }}"
+            data-confirmar="¿Borrar este registro? Esta acción no se puede deshacer."
+            data-despues="{{ url_for('catalogos.lista', clave=clave) }}">Borrar</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

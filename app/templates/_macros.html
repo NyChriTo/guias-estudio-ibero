@@ -1,0 +1,124 @@
+{% macro icono(nombre) -%}
+<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if nombre == 'inicio' %}<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>
+{%- elif nombre == 'guias' %}<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8 7h7M8 10.5h7"/>
+{%- elif nombre == 'mensajes' %}<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>
+{%- elif nombre == 'foro' %}<path d="M17 9h2a2 2 0 0 1 2 2v9l-3-2.5h-7a2 2 0 0 1-2-2V15"/><path d="M3 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7l-4 3z"/>
+{%- elif nombre == 'estadisticas' %}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+{%- elif nombre == 'admin' %}<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+{%- elif nombre == 'salir' %}<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+{%- elif nombre == 'llave' %}<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3M19 4l2 2"/>
+{%- elif nombre == 'candado' %}<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+{%- elif nombre == 'ojo' %}<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+{%- elif nombre == 'enlace' %}<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
+{%- elif nombre == 'enviar' %}<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>
+{%- elif nombre == 'descargar' %}<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+{%- elif nombre == 'pulgar' %}<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/>
+{%- elif nombre == 'paleta' %}<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.6-9-7.6z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>
+{%- elif nombre == 'ayuda' %}<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>
+{%- elif nombre == 'pin' %}<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro estado(valor, estados) -%}
+<span class="chip chip-{{ valor }}">{{ estados.get(valor, valor) }}</span>
+{%- endmacro %}
+
+{% macro si_no(valor) -%}
+{% if valor %}<span class="chip chip-si">Sí</span>{% else %}<span class="chip chip-no">No</span>{% endif %}
+{%- endmacro %}
+
+{% macro avance(pct) -%}
+<span class="avance" title="Secciones con información: {{ pct }} %"><span class="avance-barra"><span style="width: {{ pct }}%"></span></span><small>{{ pct }} %</small></span>
+{%- endmacro %}
+
+{% macro valor_campo(campo, v) -%}
+{%- if v is none or v == '' -%}<span class="tenue">—</span>
+{%- elif campo.tipo == 'fecha' -%}{{ v|fecha }}
+{%- elif campo.tipo == 'porcentaje' -%}{{ v }} %
+{%- elif campo.tipo == 'texto_largo' -%}<span class="texto-largo">{{ v }}</span>
+{%- else -%}{{ v }}{%- endif -%}
+{%- endmacro %}
+
+{# Muestra el contenido de una guía con base en el ESQUEMA #}
+{% macro contenido_plan(c, ESQUEMA) %}
+{% for s in ESQUEMA %}
+<section class="bloque" id="sec-{{ s.clave }}">
+  <h2>{{ s.titulo }}</h2>
+  {% set v = c[s.clave] %}
+  {% if not v %}
+    <p class="vacio-chico">Sin capturar.</p>
+  {% elif s.tipo == 'texto' %}
+    <p class="texto-largo">{{ v }}</p>
+  {% elif s.tipo == 'lista' %}
+    <ol>{% for x in v %}<li>{{ x }}</li>{% endfor %}</ol>
+  {% else %}
+    <div class="tabla-envoltura" style="box-shadow:none">
+    <table class="tabla-interna">
+      <thead><tr><th>#</th>{% for campo in s.campos %}<th>{{ campo.etiqueta }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for r in v %}
+        <tr><td class="tenue">{{ loop.index }}</td>{% for campo in s.campos %}<td>{{ valor_campo(campo, r.get(campo.nombre)) }}</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+      {% if s.clave == 'evaluacion' %}
+      <tfoot><tr><td></td><td><strong>Total</strong></td><td><strong>{{ v|map(attribute='porcentaje')|select|sum }} %</strong></td></tr></tfoot>
+      {% endif %}
+    </table>
+    </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endmacro %}
+
+{% macro ficha(plan, periodo_select=None) %}
+<dl class="ficha tarjeta">
+  <div><dt>{{ icono('candado') }} Maestro</dt><dd>{{ plan.maestro }}</dd></div>
+  <div><dt>{{ icono('candado') }} Clave de profesor</dt><dd>{{ plan.clave_profesor or '—' }}</dd></div>
+  <div><dt>{{ icono('candado') }} Materia</dt><dd>{{ plan.materia }}</dd></div>
+  <div><dt>{{ icono('candado') }} Clave de materia</dt><dd>{{ plan.materia_clave }}</dd></div>
+  <div><dt>{{ icono('candado') }} Grupo</dt><dd>{{ plan.grupo }}</dd></div>
+  <div {% if periodo_select %}style="grid-column: span 2"{% endif %}><dt>Periodo escolar</dt><dd>{% if periodo_select %}{{ periodo_select }}{% else %}{{ plan.periodo }}{% endif %}</dd></div>
+  <div><dt>Academia</dt><dd>{{ plan.academia or '—' }}</dd></div>
+  <div><dt>Coordinación</dt><dd>{{ plan.coordinacion }}</dd></div>
+</dl>
+{% endmacro %}
+
+{% macro encabezado_guia(plan, estados, titulo=None) %}
+<div class="encabezado-guia">
+  <div>
+    <p class="miga"><a href="{{ url_for('planes.lista') }}">Guías de estudio</a> / {{ plan.materia_clave }}</p>
+    <h1>{{ titulo or plan.materia }} <small>· {{ plan.periodo }}</small></h1>
+  </div>
+  <div class="estado">
+    {{ estado(plan.estado, estados) }}
+    {% if plan.version_actual %}<span class="tenue peq">Versión {{ plan.version_actual }} · {{ plan.actualizado_en|fecha }}</span>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{# Cadena de seriación completa: línea vertical de materias anteriores → actual → posteriores #}
+{% macro cadena_seriacion(eslabones, estados, por_materia=3) %}
+<ol class="cadena">
+  {% for e in eslabones %}
+  <li class="eslabon eslabon-{{ e.relacion }}">
+    <span class="eslabon-punto" aria-hidden="true"></span>
+    <div class="eslabon-cuerpo">
+      <span class="eslabon-pos" title="{% if e.pos %}{{ e.pos|abs }} materia(s) {{ 'antes' if e.pos < 0 else 'después' }} en la seriación{% endif %}">
+        {%- if e.pos < 0 %}{{ -e.pos }} antes{% elif e.pos > 0 %}{{ e.pos }} después{% else %}Esta materia{% endif -%}
+      </span>
+      <div><strong>{{ e.nombre }}</strong> <span class="tenue peq">{{ e.clave }}</span></div>
+      {% if e.relacion != 'actual' %}
+        {% for gu in e.guias[:por_materia] %}
+        <div class="eslabon-guia"><a href="{{ url_for('planes.ver', plan_id=gu.plan_id) }}">{{ gu.maestro }} · {{ gu.periodo }}</a> {{ estado(gu.estado, estados) }}</div>
+        {% else %}
+        <div class="tenue peq">Sin guías registradas.</div>
+        {% endfor %}
+        {% if e.guias|length > por_materia %}<a class="peq" href="{{ url_for('planes.lista', q=e.clave) }}">+{{ e.guias|length - por_materia }} más</a>{% endif %}
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
