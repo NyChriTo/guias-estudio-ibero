@@ -99,11 +99,16 @@ planes_trabajo/
 ├── tests/prueba_integral.py    188 pruebas de punta a punta (sobre la base de demostración)
 ├── deploy/                     systemd, nginx y respaldos para el servidor
 ├── docs/INSTALACION_SERVIDOR.md  Guía paso a paso para publicar el sistema
+├── prototipo/                 Prototipo funcional en un solo HTML (sin servidor), para presentaciones
 ├── run.py                      Arranque en desarrollo
 └── wsgi.py                     Arranque en producción (gunicorn / waitress)
 ```
 
 **Para agregar un campo al formulario de la guía** basta con agregarlo en `app/esquema.py`, con sus instrucciones de llenado en `GUIA_LLENADO`. El formulario, la validación, la vista, la ayuda, las estadísticas y los CSV se actualizan solos.
+
+## Prototipo para presentaciones
+
+[`prototipo/Prototipo-Guias-de-Estudio.html`](prototipo/Prototipo-Guias-de-Estudio.html) es una demostración funcional del sistema que se abre con doble clic, sin servidor ni base de datos. Detalles en [prototipo/README.md](prototipo/README.md).
 
 ## Instalación para desarrollo
 
