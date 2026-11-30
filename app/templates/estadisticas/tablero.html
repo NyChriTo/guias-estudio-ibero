@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, avance, icono %}
+{% block titulo %}Estadísticas{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div><h1>Estadísticas de guías</h1>
+    <p class="tenue">Calculadas automáticamente a partir del contenido de las guías{% if periodo %} · {{ periodo.nombre }}{% endif %}.</p></div>
+</div>
+
+<form class="filtros" method="get">
+  <select name="periodo_id" aria-label="Periodo">
+    <option value="">Todos los periodos</option>
+    {% for p in periodos %}<option value="{{ p.id }}" {% if f.periodo_id == p.id %}selected{% endif %}>{{ p.nombre }}</option>{% endfor %}
+  </select>
+  <select name="academia_id" aria-label="Academia">
+    <option value="">Todas las academias</option>
+    {% for a in academias %}<option value="{{ a.id }}" {% if f.academia_id == a.id %}selected{% endif %}>{{ a.nombre }}</option>{% endfor %}
+  </select>
+  <select name="coordinacion_id" aria-label="Coordinación">
+    <option value="">Todas las coordinaciones</option>
+    {% for c in coordinaciones %}<option value="{{ c.id }}" {% if f.coordinacion_id == c.id %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Aplicar</button>
+</form>
+
+<div class="indicadores">
+  <div class="indicador"><span class="numero">{{ e.total }}</span>Guías</div>
+  {% for clave, nombre in estados.items() %}
+  <div class="indicador"><span class="numero">{{ e.por_estado[clave] }}<small> · {{ e.pct_estado[clave] }} %</small></span><span><i class="punto seg-{{ clave }}"></i> {{ nombre }}</span></div>
+  {% endfor %}
+  <div class="indicador"><span class="numero">{{ e.completitud }}<small> %</small></span>Avance promedio</div>
+  <div class="indicador"><span class="numero">{{ e.sin_actualizar }}</span>Abiertas sin cambios en 14 días</div>
+  <div class="indicador"><span class="numero">{{ e.retro_pendientes }}</span>Retroalimentaciones por atender</div>
+</div>
+
+<section class="tarjeta">
+  <div class="fila-entre">
+    <h2 style="margin:0">{{ icono('descargar') }} Exportar la información</h2>
+    <span class="tenue peq">Con los filtros aplicados · CSV abre en Excel</span>
+  </div>
+  <div class="acciones" style="margin-bottom:0">
+    <a class="btn btn-primario" href="{{ url_for('estadisticas.exportar', tipo='guias.csv', **args) }}">Resumen por guía (CSV)</a>
+    {% for s in ['actividades', 'examenes', 'proyectos', 'evaluacion', 'unidades', 'competencias', 'bibliografia'] %}
+    <a class="btn" href="{{ url_for('estadisticas.exportar', tipo=s ~ '.csv', **args) }}">{{ s|capitalize|replace('Examenes', 'Exámenes')|replace('Evaluacion', 'Evaluación')|replace('Bibliografia', 'Bibliografía') }}</a>
+    {% endfor %}
+    <a class="btn" href="{{ url_for('estadisticas.exportar', tipo='completo.json', **args) }}">Todo (JSON)</a>
+  </div>
+</section>
+
+<div class="dos-columnas">
+  <section class="tarjeta">
+    <div class="grafica-titulo">
+      <h2>Estado de las guías por academia</h2>
+      <div class="leyenda">{% for clave, nombre in estados.items() %}<span><i class="seg-{{ clave }}"></i>{{ nombre }}</span>{% endfor %}</div>
+    </div>
+    {% if e.por_academia %}
+    {% set maximo = e.por_academia|map(attribute='total')|max %}
+    <div class="barras-h">
+      {% for a in e.por_academia %}
+      <div class="barra-h">
+        <span class="etiqueta" title="{{ a.nombre }}">{{ a.nombre }}</span>
+        <div class="pista" style="width: {{ (100 * a.total / maximo)|round(1) }}%">
+          {% for clave, nombre in estados.items() if a[clave] %}
+          <span class="seg seg-{{ clave }}" style="flex: {{ a[clave] }}" tabindex="0" data-tip="{{ a.nombre }}&#10;{{ nombre }}: {{ a[clave] }} de {{ a.total }}"></span>
+          {% endfor %}
+        </div>
+        <span class="valor">{{ a.total }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <details class="ver-tabla"><summary>Ver como tabla</summary>
+      <table class="tabla-interna"><thead><tr><th>Academia</th>{% for _, n in estados.items() %}<th class="num">{{ n }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+      <tbody>{% for a in e.por_academia %}<tr><td>{{ a.nombre }}</td>{% for c in estados %}<td class="num">{{ a[c] }}</td>{% endfor %}<td class="num">{{ a.total }}</td></tr>{% endfor %}</tbody></table>
+    </details>
+    {% else %}<p class="vacio-chico">Sin datos.</p>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <div class="grafica-titulo"><h2>Promedios por guía capturada</h2></div>
+    <table class="tabla-interna">
+      <tbody>
+        <tr><td>Unidades temáticas</td><td class="num"><strong>{{ e.promedios.unidades }}</strong></td></tr>
+        <tr><td>Horas planeadas</td><td class="num"><strong>{{ e.promedios.horas }}</strong></td></tr>
+        <tr><td>Actividades planeadas</td><td class="num"><strong>{{ e.promedios.actividades }}</strong></td></tr>
+        <tr><td>Exámenes</td><td class="num"><strong>{{ e.promedios.examenes }}</strong></td></tr>
+        <tr><td>Proyectos</td><td class="num"><strong>{{ e.promedios.proyectos }}</strong></td></tr>
+        <tr><td>Versiones guardadas</td><td class="num"><strong>{{ e.promedios.versiones }}</strong></td></tr>
+        <tr><td>Sin criterios de evaluación</td><td class="num"><strong>{{ e.sin_evaluacion }}</strong></td></tr>
+        <tr><td>Evaluación que no suma 100 %</td><td class="num"><strong>{{ e.evaluacion_incompleta }}</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <div class="grafica-titulo">
+    <h2>Exámenes {{ 'por semana del periodo' if e.examenes_por_semana else 'por mes' }}</h2>
+    <span class="tenue peq">{{ e.examenes_total }} examen(es) con fecha{% if not e.examenes_por_semana %} · elige un periodo para verlos por semana{% endif %}</span>
+  </div>
+  {% if e.examenes_tiempo %}
+  {% set mayor = e.examenes_tiempo|map(attribute='n')|max %}
+  <div class="columnas" role="img" aria-label="Número de exámenes por {{ 'semana' if e.examenes_por_semana else 'mes' }}">
+    {% for c in e.examenes_tiempo %}
+    <div class="columna" tabindex="0" data-tip="{{ c.etiqueta }}{% if e.examenes_por_semana %} (desde {{ c.desde }}){% endif %}&#10;{{ c.n }} examen(es)">
+      {% if c.n and c.n == mayor %}<span class="tope">{{ c.n }}</span>{% endif %}
+      <span class="col" style="height: {{ c.pct }}%"></span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="ejes-x">{% for c in e.examenes_tiempo %}<span>{{ c.etiqueta }}</span>{% endfor %}</div>
+  {% if e.dias_cargados %}
+  <h3>Días con varios exámenes</h3>
+  <table class="tabla-interna">
+    <thead><tr><th>Fecha</th><th class="num">Exámenes</th><th>Materias (carreras)</th></tr></thead>
+    <tbody>{% for dia, lista in e.dias_cargados %}<tr><td>{{ dia|fecha }}</td><td class="num">{{ lista|length }}</td>
+      <td>{% for x in lista %}<a href="{{ url_for('planes.ver', plan_id=x.plan_id) }}">{{ x.materia }}</a> <span class="tenue">({{ x.carreras }})</span>{{ ', ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  {% else %}<p class="vacio-chico">Aún no hay exámenes con fecha.</p>{% endif %}
+</section>
+
+<div class="dos-columnas iguales">
+  <section class="tarjeta">
+    <div class="grafica-titulo"><h2>Secciones capturadas</h2><span class="tenue peq">% de guías con información</span></div>
+    <div class="barras-h">
+      {% for s in e.secciones %}
+      <div class="barra-h">
+        <span class="etiqueta" title="{{ s.titulo }}">{{ s.titulo }}</span>
+        <div class="pista"><span class="seg seg-simple" style="width: {{ s.pct }}%" tabindex="0" data-tip="{{ s.llenas }} de {{ e.total }} guías"></span></div>
+        <span class="valor">{{ s.pct }} %</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="grafica-titulo"><h2>Criterios de evaluación más usados</h2><span class="tenue peq">peso promedio</span></div>
+    {% if e.criterios %}
+    <div class="barras-h">
+      {% for c in e.criterios %}
+      <div class="barra-h">
+        <span class="etiqueta" title="{{ c.criterio }}">{{ c.criterio }}</span>
+        <div class="pista"><span class="seg seg-simple" style="width: {{ c.pct }}%" tabindex="0" data-tip="Usado en {{ c.guias }} guía(s)&#10;Peso promedio: {{ c.promedio }} %"></span></div>
+        <span class="valor">{{ c.promedio }} %</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="vacio-chico">Aún no hay criterios capturados.</p>{% endif %}
+  </section>
+</div>
+
+<section class="tarjeta">
+  <div class="grafica-titulo"><h2>Temas más mencionados</h2><span class="tenue peq">Palabras frecuentes en competencias, actividades y proyectos</span></div>
+  {% if e.palabras %}
+  <div class="palabras">{% for palabra, n in e.palabras %}<span>{{ palabra }}<b>{{ n }}</b></span>{% endfor %}</div>
+  {% else %}<p class="vacio-chico">Sin texto suficiente.</p>{% endif %}
+</section>
+
+<section class="tarjeta">
+  <h2>Guías que requieren seguimiento</h2>
+  {% if e.rezagadas %}
+  <div class="tabla-envoltura" style="box-shadow:none">
+  <table class="tabla">
+    <thead><tr><th>Maestro</th><th>Materia</th><th>Academia</th><th>Estado</th><th>Avance</th><th class="num">Días sin cambios</th><th></th></tr></thead>
+    <tbody>
+    {% for p in e.rezagadas %}
+    <tr>
+      <td>{{ p.maestro }}</td><td><a href="{{ url_for('planes.ver', plan_id=p.plan_id) }}">{{ p.materia }}</a><div class="tenue peq">{{ p.periodo }}</div></td>
+      <td>{{ p.academia or '—' }}</td><td>{{ estado(p.estado, estados) }}</td><td>{{ avance(p.m.completitud) }}</td>
+      <td class="num">{{ p.dias }}</td>
+      <td class="col-acciones"><a class="btn btn-chico" href="{{ url_for('mensajes.chat', otro_id=p.maestro_id) }}">{{ icono('mensajes') }} Mensaje</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="vacio-chico">Todas las guías están cerradas.</p>{% endif %}
+</section>
+{% endblock %}

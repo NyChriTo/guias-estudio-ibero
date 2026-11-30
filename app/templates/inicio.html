@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, avance, icono, cadena_seriacion %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div>
+    <h1>Hola, {{ usuario.nombre }}</h1>
+    <p class="tenue">{{ nombre_rol }}{% if supervision and supervision.alcance %} · {{ supervision.alcance|join(' · ') }}{% endif %}</p>
+  </div>
+</div>
+
+{# ---------------- Supervisión (coordinador, jefe de academia, admin) ---------------- #}
+{% if supervision %}
+<div class="indicadores">
+  <a class="indicador" href="{{ url_for('planes.lista') }}"><span class="numero">{{ supervision.total }}</span>Guías en tu alcance</a>
+  <div class="indicador"><span class="numero">{{ supervision.maestros }}</span>Maestros</div>
+  {% for clave, nombre in estados.items() %}
+  <a class="indicador" href="{{ url_for('planes.lista', estado=clave) }}"><span class="numero">{{ supervision.conteo[clave] }}</span><span><i class="punto seg-{{ clave }}"></i> {{ nombre }}</span></a>
+  {% endfor %}
+  <div class="indicador"><span class="numero">{{ supervision.completitud }}<small> %</small></span>Avance promedio</div>
+</div>
+
+<section class="tarjeta">
+  <div class="fila-entre">
+    <h2>Seguimiento: guías con menor avance</h2>
+    <a href="{{ url_for('planes.lista') }}">Ver todas →</a>
+  </div>
+  {% if supervision.seguimiento %}
+  <div class="tabla-envoltura" style="box-shadow:none">
+  <table class="tabla">
+    <thead><tr><th>Maestro</th><th>Materia</th><th>Periodo</th><th>Estado</th><th>Avance</th><th>Actualizada</th><th></th></tr></thead>
+    <tbody>
+    {% for p in supervision.seguimiento %}
+    <tr>
+      <td>{{ p.maestro }}</td>
+      <td><a href="{{ url_for('planes.ver', plan_id=p.plan_id) }}">{{ p.materia }}</a></td>
+      <td>{{ p.periodo }}</td>
+      <td>{{ estado(p.estado, estados) }}</td>
+      <td>{{ avance(p.completitud) }}</td>
+      <td>{{ p.actualizado_en|fecha(false) }}</td>
+      <td class="col-acciones">{% if tiene_permiso('mensajes.iniciar') %}<a class="btn btn-chico" href="{{ url_for('mensajes.chat', otro_id=p.maestro_id) }}">{{ icono('mensajes') }} Mensaje</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="vacio-chico">Todas las guías de tu alcance están cerradas.</p>{% endif %}
+  {% if tiene_permiso('admin.estadisticas') %}<p><a class="btn" href="{{ url_for('estadisticas.tablero') }}">{{ icono('estadisticas') }} Ver estadísticas completas</a></p>{% endif %}
+</section>
+{% endif %}
+
+{# ---------------- Guías propias (maestro) ---------------- #}
+{% if mias %}
+<h2>Mis guías de estudio</h2>
+<div class="tarjetas">
+  {% for p in mias %}
+  <a class="tarjeta tarjeta-guia" href="{{ url_for('planes.ver', plan_id=p.plan_id) }}">
+    <div class="fila-entre"><span class="tenue peq">{{ p.materia_clave }} · Grupo {{ p.grupo }}</span>{{ estado(p.estado, estados) }}</div>
+    <span class="titulo">{{ p.materia }}</span>
+    <span class="tenue peq">{{ p.periodo }}</span>
+    {{ avance(p.completitud) }}
+    {% if p.retro_pendientes %}<span class="chip chip-alerta">{{ p.retro_pendientes }} retroalimentación(es) por atender</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="dos-columnas" style="margin-top:1.2rem">
+  <div>
+    {% for c in cadenas %}
+    <section class="tarjeta">
+      <h2>Cadena de seriación · {{ c.materia }}</h2>
+      <p class="tenue peq">Lo que tus alumnos traen de las materias anteriores y lo que esperan de ellos las siguientes. Solo lectura.</p>
+      {{ cadena_seriacion(c.eslabones, estados, 2) }}
+    </section>
+    {% endfor %}
+
+    {% if temas %}
+    <section class="tarjeta">
+      <div class="fila-entre"><h2>Foro docente</h2><a href="{{ url_for('foro.lista') }}">Ir al foro →</a></div>
+      <ul class="lista-simple">
+        {% for t in temas %}
+        <li><div class="crece"><a href="{{ url_for('foro.tema', tema_id=t.id) }}">{{ t.titulo }}</a><br>
+          <span class="tenue peq">{{ categorias[t.categoria] }} · {{ t.autor }} · {{ t.respuestas }} respuesta(s)</span></div></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+
+  {% if tiene_permiso('mensajes.usar') %}
+  <aside>
+    <section class="tarjeta">
+      <div class="fila-entre"><h2>Mensajes</h2><a href="{{ url_for('mensajes.bandeja') }}">Abrir →</a></div>
+      {% if conversaciones %}
+      <ul class="lista-simple">
+        {% for c in conversaciones %}
+        <li><span class="avatar chico">{{ c.nombre|iniciales }}</span>
+          <div class="crece"><a href="{{ url_for('mensajes.chat', otro_id=c.otro_id) }}"><strong>{{ c.nombre }}</strong></a>
+            <div class="tenue peq recorte">{% if c.ultimo_remitente == usuario.id %}Tú: {% endif %}{{ c.ultimo_texto }}</div></div>
+          {% if c.no_leidos %}<span class="contador">{{ c.no_leidos }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="vacio-chico">Aún no tienes conversaciones.</p>{% endif %}
+    </section>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

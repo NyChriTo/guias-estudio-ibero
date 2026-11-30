@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import si_no %}
+{% block titulo %}{{ entidad.titulo }}{% endblock %}
+{% block contenido %}
+<div class="fila-entre">
+  <h1>{{ entidad.titulo }}</h1>
+  <a class="btn btn-primario" href="{{ url_for('catalogos.nuevo', clave=clave) }}">+ Nuevo</a>
+</div>
+{% if entidad.descripcion %}<p class="tenue">{{ entidad.descripcion }}</p>{% endif %}
+
+{% if filas %}
+<input type="search" class="buscador" placeholder="Filtrar en la tabla…" data-filtrar="#tabla-catalogo">
+<div class="tabla-envoltura">
+<table class="tabla" id="tabla-catalogo">
+  <thead><tr>{% for c, etiqueta in entidad.columnas %}<th>{{ etiqueta }}</th>{% endfor %}<th class="col-acciones">Acciones</th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+  <tr>
+    {% for c, etiqueta in entidad.columnas %}
+    <td>
+      {% set v = f[c] %}
+      {% if c in ('activo', 'activa') %}{{ si_no(v) }}
+      {% elif c == 'estado' %}{% if f.plan_id %}<a href="{{ url_for('planes.ver', plan_id=f.plan_id) }}">{{ v|replace('_', ' ') }}</a>{% else %}—{% endif %}
+      {% elif c in ('ultimo_login', 'fecha_inicio', 'fecha_fin') %}{{ v|fecha }}
+      {% elif v is none %}<span class="tenue">—</span>
+      {% else %}{{ v }}{% endif %}
+    </td>
+    {% endfor %}
+    <td class="col-acciones">
+      <a href="{{ url_for('catalogos.editar', clave=clave, llave=f._llave) }}">Editar</a>
+      <button class="btn-link peligro" type="button"
+              data-borrar="{{ url_for('catalogos.api_borrar', clave=clave, llave=f._llave) }}"
+              data-confirmar="¿Borrar este registro? Esta acción no se puede deshacer.">Borrar</button>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="vacio"><p>Aún no hay registros.</p><a class="btn btn-primario" href="{{ url_for('catalogos.nuevo', clave=clave) }}">Registrar el primero</a></div>
+{% endif %}
+{% endblock %}

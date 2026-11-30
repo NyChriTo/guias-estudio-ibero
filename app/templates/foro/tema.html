@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}{{ tema.titulo }}{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('foro.lista') }}">Foro docente</a> / <a href="{{ url_for('foro.lista', categoria=tema.categoria) }}">{{ categorias[tema.categoria] }}</a></p>
+
+<article class="tarjeta">
+  <div class="fila" style="margin-bottom:.4rem">
+    <span class="chip cat-{{ tema.categoria }}">{{ categorias[tema.categoria] }}</span>
+    {% if tema.fijado %}<span class="chip chip-neutro">{{ icono('pin') }} Fijado</span>{% endif %}
+    {% if tema.cerrado %}<span class="chip chip-candado">{{ icono('candado') }} Cerrado</span>{% endif %}
+  </div>
+  <h1>{{ tema.titulo }}</h1>
+  <div class="publicacion">
+    <span class="avatar">{{ tema.autor|iniciales }}</span>
+    <div>
+      <div class="meta"><strong>{{ tema.autor }}</strong><span class="tenue">{{ NOMBRES_ROL.get(tema.autor_rol, tema.autor_rol) }} · {{ tema.creado_en|fecha }}{% if tema.editado_en %} · editado{% endif %}</span></div>
+      <p class="cuerpo">{{ tema.cuerpo }}</p>
+      <div class="herramientas">
+        {% if tema.puede_editar %}
+        <a href="{{ url_for('foro.editar', tema_id=tema.id) }}">Editar</a>
+        <button class="btn-link peligro" type="button" data-borrar="{{ url_for('foro.api_borrar_tema', tema_id=tema.id) }}"
+                data-confirmar="¿Borrar el tema y todas sus respuestas?" data-despues="{{ url_for('foro.lista') }}">Borrar</button>
+        {% endif %}
+        {% if tiene_permiso('foro.moderar') %}
+        {% for campo, si, no in [('fijado', 'Desfijar', 'Fijar arriba'), ('cerrado', 'Reabrir respuestas', 'Cerrar respuestas')] %}
+        <form method="post" action="{{ url_for('foro.moderar', tema_id=tema.id) }}" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="campo" value="{{ campo }}">
+          <button class="btn-link" type="submit">{{ si if tema[campo] else no }}</button>
+        </form>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</article>
+
+<h2>{{ respuestas|length }} respuesta{{ '' if respuestas|length == 1 else 's' }}</h2>
+{% for r in respuestas %}
+<article class="tarjeta publicacion" id="r{{ r.id }}">
+  <span class="avatar">{{ r.autor|iniciales }}</span>
+  <div>
+    <div class="meta"><strong>{{ r.autor }}</strong><span class="tenue">{{ NOMBRES_ROL.get(r.autor_rol, r.autor_rol) }} · {{ r.creado_en|fecha }}{% if r.editado_en %} · editado{% endif %}</span></div>
+    <p class="cuerpo">{{ r.cuerpo }}</p>
+    <div class="herramientas">
+      <button type="button" class="voto" aria-pressed="{{ 'true' if r.mi_voto else 'false' }}" data-votar="{{ url_for('foro.api_votar', rid=r.id) }}">
+        {{ icono('pulgar') }} Me sirve <span data-votos>{{ r.votos }}</span></button>
+      {% if r.puede_editar %}
+      <details>
+        <summary class="btn-link">Editar</summary>
+        <form method="post" action="{{ url_for('foro.editar_respuesta', rid=r.id) }}" class="formulario" style="margin-top:.5rem">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <textarea name="cuerpo" rows="4" required maxlength="10000">{{ r.cuerpo }}</textarea>
+          <button class="btn btn-chico btn-primario" type="submit">Guardar</button>
+        </form>
+      </details>
+      <button class="btn-link peligro" type="button" data-borrar="{{ url_for('foro.api_borrar_respuesta', rid=r.id) }}" data-confirmar="¿Borrar esta respuesta?">Borrar</button>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endfor %}
+
+{% if tema.cerrado %}
+<div class="aviso aviso-info">Este tema está cerrado y ya no admite respuestas.</div>
+{% else %}
+<form method="post" action="{{ url_for('foro.responder', tema_id=tema.id) }}" class="tarjeta formulario">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Tu respuesta <textarea name="cuerpo" rows="4" required maxlength="10000" placeholder="Comparte tu experiencia o sugerencia"></textarea></label>
+  <div><button class="btn btn-primario" type="submit">Responder</button></div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+  {% if mensajes %}<div class="avisos">{% for categoria, texto in mensajes %}<div class="aviso aviso-{{ categoria }}" role="alert">{{ texto }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}

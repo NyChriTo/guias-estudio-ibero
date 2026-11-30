@@ -1,0 +1,24 @@
+{% extends "_publico.html" %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block formulario %}
+{% if valido %}
+  <h2>Elige tu nueva contraseña</h2>
+  <p class="tenue">Cuenta: <strong>{{ cuenta.email }}</strong></p>
+  {% include "_avisos_publicos.html" %}
+  <form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nueva contraseña
+      <input type="password" name="nueva" required minlength="8" maxlength="128" autocomplete="new-password" autofocus>
+    </label>
+    <label>Confirmar contraseña
+      <input type="password" name="confirmar" required minlength="8" maxlength="128" autocomplete="new-password">
+    </label>
+    <p class="tenue peq" style="margin:0">Mínimo 8 caracteres, con letras y números. Al guardarla se cerrarán tus sesiones abiertas.</p>
+    <button class="btn btn-primario btn-ancho" type="submit">Guardar contraseña</button>
+  </form>
+{% else %}
+  <h2>Enlace no válido</h2>
+  <div class="aviso aviso-error" role="alert">Este enlace ya se usó, caducó o no existe.</div>
+  <p class="login-enlace"><a href="{{ url_for('recuperacion.solicitar') }}">Pedir un enlace nuevo</a> · <a href="{{ url_for('auth.login') }}">Iniciar sesión</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "_publico.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block formulario %}
+<h2>Recuperar contraseña</h2>
+{% include "_avisos_publicos.html" %}
+{% if enviado %}
+  <div class="aviso aviso-ok" role="status">
+    Si <strong>{{ email }}</strong> está registrado, te enviamos un enlace para elegir una contraseña nueva.
+    Revisa tu bandeja de entrada y la carpeta de correo no deseado. El enlace caduca en {{ minutos }} minutos.
+  </div>
+  <p class="login-enlace"><a href="{{ url_for('recuperacion.solicitar') }}">Enviar de nuevo</a> · <a href="{{ url_for('auth.login') }}">Volver a iniciar sesión</a></p>
+{% else %}
+  <p class="tenue">Escribe el correo con el que entras al sistema y te enviaremos un enlace para restablecer tu contraseña.</p>
+  <form method="post" action="{{ url_for('recuperacion.solicitar') }}" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Correo
+      <input type="email" name="email" value="{{ email }}" required autofocus autocomplete="username" placeholder="nombre@universidad.edu">
+    </label>
+    <button class="btn btn-primario btn-ancho" type="submit">Enviar enlace</button>
+  </form>
+  <p class="login-enlace"><a href="{{ url_for('auth.login') }}">← Volver a iniciar sesión</a></p>
+{% endif %}
+{% endblock %}

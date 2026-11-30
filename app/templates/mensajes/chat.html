@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, icono %}
+{% block titulo %}Mensajes{% endblock %}
+{% block contenido %}
+<div class="chat {% if otro %}con-conversacion{% endif %}">
+  <section class="chat-lista">
+    <header>
+      <h1>Mensajes</h1>
+      {% if contactos %}
+      <select aria-label="Nueva conversación" data-nueva-conversacion="{{ url_for('mensajes.bandeja') }}">
+        <option value="">+ Nueva conversación…</option>
+        {% for c in contactos %}<option value="{{ c.id }}">{{ c.nombre }} ({{ NOMBRES_ROL.get(c.rol, c.rol) }})</option>{% endfor %}
+      </select>
+      {% endif %}
+    </header>
+    <div class="conversaciones" data-lista-conversaciones>
+      {% for c in conversaciones %}
+      <a class="conversacion {% if otro and c.otro_id == otro.id %}activa{% endif %} {% if c.no_leidos %}no-leida{% endif %}" href="{{ url_for('mensajes.chat', otro_id=c.otro_id) }}">
+        <span class="avatar">{{ c.nombre|iniciales }}</span>
+        <div class="crece">
+          <div class="linea"><strong class="recorte">{{ c.nombre }}</strong><span class="tenue peq">{{ c.ultimo_en.strftime('%d/%m %H:%M') }}</span></div>
+          <div class="linea"><span class="previa recorte">{% if c.ultimo_remitente == usuario.id %}Tú: {% endif %}{{ c.ultimo_texto }}</span>
+            {% if c.no_leidos %}<span class="contador">{{ c.no_leidos }}</span>{% endif %}</div>
+        </div>
+      </a>
+      {% else %}
+      <p class="vacio-chico" style="padding:1rem">Aún no tienes conversaciones.{% if contactos %} Elige a alguien en «Nueva conversación».{% endif %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="chat-panel">
+    {% if otro %}
+    <header class="chat-cabecera">
+      <a href="{{ url_for('mensajes.bandeja') }}" class="btn btn-chico solo-movil" aria-label="Volver a conversaciones">←</a>
+      <span class="avatar">{{ otro.nombre|iniciales }}</span>
+      <div class="crece">
+        <strong>{{ otro.nombre }}</strong>
+        <div class="tenue peq">{{ NOMBRES_ROL.get(otro.rol, otro.rol) }}{% if otro.clave_profesor %} · {{ otro.clave_profesor }}{% endif %}</div>
+        {% if guias %}<div class="chat-guias">{% for gu in guias %}<a href="{{ url_for('planes.ver', plan_id=gu.plan_id) }}">{{ icono('guias') }} {{ gu.materia }} ({{ gu.periodo }})</a>{% endfor %}</div>{% endif %}
+      </div>
+    </header>
+    <div class="chat-mensajes" id="chat-mensajes" data-otro="{{ otro.id }}"
+         data-api="{{ url_for('mensajes.api_mensajes', otro_id=otro.id) }}"
+         data-ultimo="{{ mensajes[-1].id if mensajes else 0 }}" aria-live="polite">
+      {% for m in mensajes %}
+        <div class="burbuja {{ 'mia' if m.mio }}" data-id="{{ m.id }}"><p>{{ m.texto }}</p><time>{{ m.hora }}</time></div>
+      {% else %}
+        <p class="chat-dia" data-sin-mensajes>Escribe el primer mensaje.</p>
+      {% endfor %}
+    </div>
+    {% if puede %}
+    <form class="chat-redactar" method="post" action="{{ url_for('mensajes.chat', otro_id=otro.id) }}" id="chat-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <textarea name="texto" rows="1" maxlength="4000" placeholder="Escribe un mensaje…" title="Enter envía · Shift+Enter agrega una línea" required aria-label="Mensaje"></textarea>
+      <button class="btn btn-primario" type="submit" aria-label="Enviar">{{ icono('enviar') }}</button>
+    </form>
+    {% else %}
+    <p class="chat-dia" style="margin:1rem auto">Ya no puedes enviar mensajes a esta persona.</p>
+    {% endif %}
+    {% else %}
+    <div class="chat-vacio">
+      <div>{{ icono('mensajes') }}<p>Selecciona una conversación o inicia una nueva.</p>
+        <p class="peq">{% if tiene_permiso('mensajes.iniciar') %}Puedes escribirle a cualquier maestro cuyas guías supervisas.{% else %}Puedes escribirle a tu coordinador o jefe de academia.{% endif %}</p></div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

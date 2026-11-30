@@ -1,0 +1,28 @@
+{% extends "_publico.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block portada_extra %}
+<p>Captura tu guía del semestre, consulta las de toda la cadena de seriación de tu materia y comparte experiencias con tus colegas.</p>
+<div class="roles-login">
+  <div><strong>Maestro</strong>Edita su guía y consulta las de su cadena de seriación.</div>
+  <div><strong>Coordinador</strong>Da seguimiento a las guías de las carreras de su coordinación.</div>
+  <div><strong>Jefe de academia</strong>Da seguimiento a las guías de su academia.</div>
+  <div><strong>Administrador</strong>Consulta todas las guías y sus estadísticas.</div>
+</div>
+{% endblock %}
+{% block formulario %}
+<h2>Iniciar sesión</h2>
+<p class="tenue">Usa tu correo institucional. El sistema reconoce tu rol automáticamente.</p>
+{% include "_avisos_publicos.html" %}
+<form method="post" action="{{ url_for('auth.login') }}" class="formulario">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="siguiente" value="{{ siguiente }}">
+  <label>Correo
+    <input type="email" name="email" value="{{ email }}" required autofocus autocomplete="username" placeholder="nombre@universidad.edu">
+  </label>
+  <label>Contraseña
+    <input type="password" name="password" required autocomplete="current-password">
+  </label>
+  <button class="btn btn-primario btn-ancho" type="submit">Entrar</button>
+</form>
+<p class="login-enlace"><a href="{{ url_for('recuperacion.solicitar') }}">¿Olvidaste tu contraseña?</a></p>
+{% endblock %}

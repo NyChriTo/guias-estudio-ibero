@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Ayuda{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div><h1>Ayuda y guía de llenado</h1><p class="tenue">Cómo capturar tu guía de estudio y cómo usar cada parte del sistema.</p></div>
+</div>
+
+<div class="editor-layout">
+  <div>
+    <section class="tarjeta ayuda" id="primeros-pasos">
+      <h2>Primeros pasos</h2>
+      <ol>
+        <li>Entra con tu correo institucional. El sistema reconoce tu rol (maestro, coordinador, jefe de academia o administrador) y te muestra solo lo que te corresponde.</li>
+        <li>En <strong>Inicio</strong> verás tus guías del semestre con su porcentaje de avance. Cada guía se crea sola cuando la coordinación te asigna un grupo; si falta alguna, avisa a tu coordinador.</li>
+        <li>Abre tu guía y pulsa <strong>Editar guía</strong>.</li>
+        <li>Revisa los datos con candado (tu nombre, clave de profesor, materia y grupo). Vienen del registro y no se pueden cambiar en el formulario; si alguno está mal, pide al administrador que lo corrija.</li>
+        <li>Elige el <strong>periodo escolar</strong> de la lista.</li>
+        <li>Llena las secciones (abajo se explica cada una) y pulsa <strong>Guardar nueva versión</strong>. Puedes guardar cuantas veces quieras: cada guardado crea una versión y nada se pierde.</li>
+      </ol>
+      <p class="tenue peq">Consejo: no necesitas llenar todo de una vez. El porcentaje de avance muestra cuántas secciones tienen información; solo el objetivo general es obligatorio para guardar.</p>
+    </section>
+
+    <section class="tarjeta ayuda" id="secciones">
+      <h2>Qué escribir en cada sección</h2>
+      {% for s in ESQUEMA %}
+      <article class="ayuda-seccion" id="ayuda-{{ s.clave }}">
+        <h3>{{ loop.index }}. {{ s.titulo }}{% if s.requerido %} <span class="req">(obligatoria)</span>{% endif %}</h3>
+        <p>{{ s.instrucciones }}</p>
+        {% if s.campos %}<p class="tenue peq">Campos: {% for c in s.campos %}{{ c.etiqueta }}{% if c.requerido %}*{% endif %}{{ ', ' if not loop.last }}{% endfor %}. Los marcados con * son obligatorios en cada renglón.</p>{% endif %}
+        {% if s.ejemplo %}<div class="ejemplo"><span>Ejemplo</span><p class="texto-largo">{{ s.ejemplo }}</p></div>{% endif %}
+      </article>
+      {% endfor %}
+    </section>
+
+    <section class="tarjeta ayuda" id="versiones">
+      <h2>Versiones, cierre y retroalimentación</h2>
+      <ul>
+        <li><strong>Versiones:</strong> cada vez que guardas se crea una versión que ya no se puede modificar ni borrar. En <em>Historial de versiones</em> puedes ver cualquier versión anterior y usar <em>Restaurar</em> para volver a ella (se crea una versión nueva con ese contenido).</li>
+        <li><strong>Avisos al guardar:</strong> si una fecha queda fuera del periodo o la evaluación no suma 100 %, el sistema te avisa. Los errores graves (evaluación mayor a 100 %, renglones sin nombre) no dejan guardar hasta corregirlos.</li>
+        <li><strong>Retroalimentación:</strong> tu coordinador o jefe de academia puede dejarte observaciones en la guía. Atiéndelas, corrige la guía y márcalas como <em>atendidas</em>.</li>
+        <li><strong>Guía cerrada:</strong> cuando la coordinación da por terminada tu guía, la cierra y ya no se puede editar. Si necesitas cambiar algo, pide que la reabran (deben indicar el motivo).</li>
+      </ul>
+    </section>
+
+    <section class="tarjeta ayuda" id="seriacion">
+      <h2>Cadena de seriación</h2>
+      <p>Puedes consultar, sin editar, las guías de <strong>todas</strong> las materias anteriores y posteriores a la tuya en la seriación. Úsalas para saber con qué conocimientos llegan tus alumnos y qué esperan de ellos los maestros de las materias siguientes. La cadena aparece en tu Inicio y al lado de cada guía; mientras editas, sus enlaces se abren en otra pestaña.</p>
+    </section>
+
+    <section class="tarjeta ayuda" id="comunicacion">
+      <h2>Mensajes y foro</h2>
+      <ul>
+        <li><strong>Mensajes:</strong> chat directo entre maestros y quienes supervisan sus guías (coordinador, jefe de academia, administración). Enter envía y Shift + Enter agrega un renglón. El número rojo del menú indica mensajes sin leer.</li>
+        <li><strong>Foro docente:</strong> abierto a todos los docentes. Elige la categoría correcta (Tips, Feedback, Inquietudes, Ideas de mejora o General), responde a tus colegas y marca con «Me sirve» las respuestas útiles. Solo puedes editar o borrar lo que tú publicaste.</li>
+      </ul>
+    </section>
+
+    <section class="tarjeta ayuda" id="supervision">
+      <h2>Para coordinadores y jefes de academia</h2>
+      <ul>
+        <li>En Inicio verás las guías de tu alcance (las carreras de tu coordinación o las materias de tu academia) ordenadas de menor a mayor avance.</li>
+        <li>Consultas las guías <strong>sin editarlas</strong>. Para pedir cambios usa <em>Retroalimentación</em> (queda registrada en la guía) o el botón <em>Mensaje</em>.</li>
+        <li>El coordinador de la coordinación a cargo de la materia puede <strong>cerrar</strong> la guía cuando esté completa y <strong>reabrirla</strong> indicando el motivo.</li>
+      </ul>
+    </section>
+
+    <section class="tarjeta ayuda" id="administracion">
+      <h2>Para administradores</h2>
+      <ul>
+        <li><strong>Estadísticas:</strong> avance por academia, exámenes por semana (detecta días con varios exámenes), secciones vacías, criterios de evaluación y guías rezagadas. Usa los filtros de periodo, academia y coordinación.</li>
+        <li><strong>Exportar:</strong> descarga el resumen por guía o cada sección (actividades, exámenes, proyectos…) en CSV para Excel, o todo en JSON.</li>
+        <li><strong>Inicio de semestre:</strong> da de alta el periodo, los grupos y las asignaciones docentes; cada asignación crea automáticamente la guía del maestro.</li>
+        <li><strong>Usuarios:</strong> el superadministrador da de alta cuentas y, desde la ficha de cada usuario, puede enviarle un enlace para restablecer su contraseña.</li>
+      </ul>
+    </section>
+
+    <section class="tarjeta ayuda" id="cuenta">
+      <h2>Tu cuenta</h2>
+      <ul>
+        <li><strong>¿Olvidaste tu contraseña?</strong> En la pantalla de inicio de sesión usa «¿Olvidaste tu contraseña?». Recibirás un correo con un enlace que caduca en 30 minutos y sirve una sola vez.</li>
+        <li><strong>Cambiar contraseña:</strong> desde el menú lateral. Debe tener al menos 8 caracteres y combinar letras y números.</li>
+        <li><strong>Apariencia:</strong> elige el tema de color y el modo claro u oscuro. Solo cambia para ti.</li>
+      </ul>
+    </section>
+  </div>
+
+  <aside class="editor-lateral">
+    <section class="tarjeta">
+      <h3 style="margin-top:0">Contenido</h3>
+      <nav class="indice">
+        <a href="#primeros-pasos">Primeros pasos</a>
+        <a href="#secciones">Qué escribir en cada sección</a>
+        {% for s in ESQUEMA %}<a href="#ayuda-{{ s.clave }}" style="padding-left:1.2rem">{{ s.titulo }}</a>{% endfor %}
+        <a href="#versiones">Versiones y retroalimentación</a>
+        <a href="#seriacion">Cadena de seriación</a>
+        <a href="#comunicacion">Mensajes y foro</a>
+        <a href="#supervision">Coordinadores y jefes</a>
+        <a href="#administracion">Administradores</a>
+        <a href="#cuenta">Tu cuenta</a>
+      </nav>
+    </section>
+  </aside>
+</div>
+{% endblock %}
